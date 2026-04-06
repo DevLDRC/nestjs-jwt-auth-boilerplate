@@ -1,0 +1,80 @@
+@baseUrl = http://localhost:3001
+
+@userName = John Doe
+@userEmail = johndoe@example.com
+@userPassword = 123456
+@updatedUserName = John Doe Updated
+@newUserPassword = 654321
+
+### Create user
+# @name createUser
+POST {{baseUrl}}/user
+Content-Type: application/json
+
+{
+  "name": "{{userName}}",
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Login
+# @name authLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Current access token
+@jwtTokenUser = {{authLogin.response.body.accessToken}}
+
+### Read current user
+# @name readCurrentUser
+GET {{baseUrl}}/user/me
+Authorization: Bearer {{jwtTokenUser}}
+
+### Update current user
+# @name updateCurrentUser
+PATCH {{baseUrl}}/user/me
+Content-Type: application/json
+Authorization: Bearer {{jwtTokenUser}}
+
+{
+  "name": "{{updatedUserName}}"
+}
+
+### Change current user password
+# @name updateCurrentUserPassword
+PATCH {{baseUrl}}/user/me/password
+Content-Type: application/json
+Authorization: Bearer {{jwtTokenUser}}
+
+{
+  "currentPassword": "{{userPassword}}",
+  "newPassword": "{{newUserPassword}}"
+}
+
+### Login again after password change
+# @name authLoginWithNewPassword
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{newUserPassword}}"
+}
+
+### New access token after password change
+@jwtTokenUserAfterPasswordChange = {{authLoginWithNewPassword.response.body.accessToken}}
+
+### Read current user with new token
+# @name readCurrentUserAfterPasswordChange
+GET {{baseUrl}}/user/me
+Authorization: Bearer {{jwtTokenUserAfterPasswordChange}}
+
+### Delete current user
+# @name deleteCurrentUser
+DELETE {{baseUrl}}/user/me
+Authorization: Bearer {{jwtTokenUserAfterPasswordChange}}
